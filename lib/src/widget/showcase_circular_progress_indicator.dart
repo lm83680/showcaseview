@@ -29,21 +29,18 @@ class ShowcaseCircularProgressIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    switch (theme.platform) {
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-        return const CupertinoActivityIndicator(
-          radius: Constants.cupertinoActivityIndicatorRadius,
-          color: Colors.white,
-        );
-      case TargetPlatform.android:
-      case TargetPlatform.fuchsia:
-      case TargetPlatform.linux:
-      case TargetPlatform.windows:
-        return const CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation(Colors.white),
-        );
+    final platform = Theme.of(context).platform;
+    // 不用 switch 穷举 TargetPlatform：鸿蒙版 Flutter 的枚举多出 ohos，
+    // 穷举会导致在 flutter-ohos 上编译失败。这里按"是否 Cupertino 风格"判断，
+    // 其余平台（含 ohos）统一走 Material 实现，同时兼容官方 Flutter。
+    if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
+      return const CupertinoActivityIndicator(
+        radius: Constants.cupertinoActivityIndicatorRadius,
+        color: Colors.white,
+      );
     }
+    return const CircularProgressIndicator(
+      valueColor: AlwaysStoppedAnimation(Colors.white),
+    );
   }
 }
